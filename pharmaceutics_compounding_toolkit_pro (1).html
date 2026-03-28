@@ -1,0 +1,366 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pharmaceutics & Compounding Toolkit Pro</title>
+
+<style>
+*{box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,sans-serif}
+body{margin:0;background:#eef2f7;padding:20px;color:#1f2937}
+.container{max-width:1000px;margin:auto;background:white;padding:32px;border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,0.08)}
+h1{margin-top:0;font-size:30px}
+.subtitle{color:#6b7280;margin-bottom:25px}
+label{font-weight:600;font-size:14px;margin-top:12px;display:block}
+input,select{
+width:100%;
+padding:10px;
+margin-top:6px;
+border-radius:8px;
+border:1px solid #d1d5db;
+font-size:14px
+}
+button{
+width:100%;
+margin-top:20px;
+padding:14px;
+border:none;
+background:#2563eb;
+color:white;
+font-weight:600;
+font-size:16px;
+border-radius:10px;
+cursor:pointer
+}
+button:hover{background:#1d4ed8}
+.result{
+margin-top:25px;
+padding:20px;
+border-radius:10px;
+background:#f1f5f9;
+font-size:15px;
+line-height:1.6
+}
+.error{color:#dc2626;font-weight:600}
+.section-title{margin-top:18px;font-weight:700}
+@media(max-width:650px){.container{padding:20px}}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>Pharmaceutics & Compounding Toolkit</h1>
+<div class="subtitle">
+Professional calculators for pharmaceutics, compounding, isotonicity and dosage form design
+</div>
+
+<label>Select Calculator</label>
+<select id="calculator">
+<option value="hlb">HLB for Emulsions</option>
+<option value="nacl">Isotonicity (NaCl Equivalent)</option>
+<option value="fpd">Isotonicity (Freezing Point Depression)</option>
+<option value="suppository">Suppository Mold</option>
+<option value="powder">Powder Blend / Trituration</option>
+<option value="aliquot">Aliquot Method</option>
+<option value="dilution">Dilution of Concentrated Solutions</option>
+<option value="alligation">Alligation</option>
+<option value="percent">Percentage Strength</option>
+<option value="meq">Milliequivalents</option>
+</select>
+
+<div id="inputs"></div>
+
+<button onclick="calculate()">Calculate</button>
+
+<div id="result" class="result"></div>
+
+</div>
+
+<script>
+
+const inputs=document.getElementById("inputs")
+const result=document.getElementById("result")
+
+document.getElementById("calculator").addEventListener("change",render)
+
+render()
+
+function render(){
+
+let type=document.getElementById("calculator").value
+
+if(type==="hlb"){
+inputs.innerHTML=`
+<label>HLB of Surfactant A</label>
+<input id="hlbA" type="number">
+
+<label>Weight Fraction of A</label>
+<input id="fracA" type="number" step="0.01">
+
+<label>HLB of Surfactant B</label>
+<input id="hlbB" type="number">
+
+<label>Weight Fraction of B</label>
+<input id="fracB" type="number" step="0.01">
+
+<label>Required HLB for Oil (optional)</label>
+<input id="targetHLB" type="number">
+`
+}
+
+if(type==="nacl"){
+inputs.innerHTML=`
+<label>Drug</label>
+<select id="drug">
+<option value="0.13">Atropine Sulfate (E=0.13)</option>
+<option value="0.50">Boric Acid (E=0.50)</option>
+<option value="0.18">Cocaine HCl (E=0.18)</option>
+<option value="custom">Custom</option>
+</select>
+
+<label>Custom NaCl Equivalent (E)</label>
+<input id="customE" type="number">
+
+<label>Drug Concentration (%)</label>
+<input id="conc">
+
+<label>Volume (mL)</label>
+<input id="vol">
+`
+}
+
+if(type==="fpd"){
+inputs.innerHTML=`
+<label>Drug Concentration (%)</label>
+<input id="conc">
+
+<label>Volume (mL)</label>
+<input id="vol">
+
+<label>Freezing Point Depression of 1% Drug (ΔTf)</label>
+<input id="fpd">
+
+<label>ΔTf of Adjusting Substance (NaCl ≈ 0.576)</label>
+<input id="adjust" value="0.576">
+`
+}
+
+if(type==="suppository"){
+inputs.innerHTML=`
+<label>Weight of Pure Base per Mold (g)</label>
+<input id="base">
+
+<label>Drug per Suppository (mg)</label>
+<input id="drug">
+
+<label>Displacement Value</label>
+<input id="dv">
+
+<label>Number of Suppositories</label>
+<input id="num">
+`
+}
+
+if(type==="powder"){
+inputs.innerHTML=`
+<label>Desired Strength (%)</label>
+<input id="desired">
+
+<label>Stock Triturate Strength (%)</label>
+<input id="stock">
+
+<label>Total Blend Weight (g)</label>
+<input id="total">
+`
+}
+
+if(type==="aliquot"){
+inputs.innerHTML=`
+<label>Desired Drug Amount (mg)</label>
+<input id="desired">
+
+<label>Minimum Weighable Quantity (mg)</label>
+<input id="mwq">
+`
+}
+
+if(type==="dilution"){
+inputs.innerHTML=`
+<label>Stock Concentration (%)</label>
+<input id="stock">
+
+<label>Desired Concentration (%)</label>
+<input id="desired">
+
+<label>Final Volume (mL)</label>
+<input id="vol">
+`
+}
+
+if(type==="alligation"){
+inputs.innerHTML=`
+<div class="section-title">Alligation Alternate</div>
+
+<label>Strength A (%)</label>
+<input id="s1">
+
+<label>Strength B (%)</label>
+<input id="s2">
+
+<label>Desired Strength (%)</label>
+<input id="desired">
+
+<div class="section-title">Alligation Medial</div>
+
+<label>Ingredient 1 Strength (%)</label>
+<input id="m1">
+
+<label>Ingredient 1 Amount (g)</label>
+<input id="a1">
+
+<label>Ingredient 2 Strength (%)</label>
+<input id="m2">
+
+<label>Ingredient 2 Amount (g)</label>
+<input id="a2">
+
+<label>Ingredient 3 Strength (%)</label>
+<input id="m3">
+
+<label>Ingredient 3 Amount (g)</label>
+<input id="a3">
+`
+}
+
+if(type==="percent"){
+inputs.innerHTML=`
+<label>Drug Amount (g)</label>
+<input id="drug">
+
+<label>Total Solution Volume (mL)</label>
+<input id="vol">
+`
+}
+
+if(type==="meq"){
+inputs.innerHTML=`
+<label>Drug Amount (mg)</label>
+<input id="mg">
+
+<label>Molecular Weight</label>
+<input id="mw">
+
+<label>Valence</label>
+<input id="valence">
+`
+}
+
+}
+
+function get(id){return parseFloat(document.getElementById(id)?.value)}
+
+function calculate(){
+
+try{
+
+let type=document.getElementById("calculator").value
+
+if(type==="hlb"){
+let mix=get("hlbA")*get("fracA")+get("hlbB")*get("fracB")
+let txt=`HLB of mixture = <b>${mix.toFixed(3)}</b><br>`
+let target=get("targetHLB")
+if(target){txt+=`Target oil HLB = ${target}<br>Difference = ${(mix-target).toFixed(3)}`}
+result.innerHTML=txt
+}
+
+if(type==="nacl"){
+let drug=document.getElementById("drug").value
+let E=drug==="custom"?get("customE"):parseFloat(drug)
+let conc=get("conc")
+let vol=get("vol")
+let nacl=(0.9*vol/100)-(conc*vol/100*E)
+if(nacl<0){result.innerHTML="Solution already <b>hypertonic</b>."}
+else{result.innerHTML=`NaCl required = <b>${nacl.toFixed(3)} g</b>`}
+}
+
+if(type==="fpd"){
+let drug=get("fpd")*get("conc")
+let adjust=0.52-drug
+let grams=(adjust*(get("vol")/100))/get("adjust")
+result.innerHTML=`Adjusting substance required = <b>${grams.toFixed(3)} g</b>`
+}
+
+if(type==="suppository"){
+let base=get("base")
+let drug=get("drug")/1000
+let dv=get("dv")
+let n=get("num")
+let basePer=base-(drug/dv)
+result.innerHTML=`
+Base per suppository = ${basePer.toFixed(3)} g<br>
+Total base required = <b>${(basePer*n).toFixed(3)} g</b><br>
+Total drug required = <b>${(drug*n).toFixed(3)} g</b>
+`
+}
+
+if(type==="powder"){
+let triturate=(get("desired")/get("stock"))*get("total")
+let diluent=get("total")-triturate
+result.innerHTML=`Triturate = <b>${triturate.toFixed(3)} g</b><br>Diluent = <b>${diluent.toFixed(3)} g</b>`
+}
+
+if(type==="aliquot"){
+let desired=get("desired")
+let mwq=get("mwq")
+let multiple=Math.ceil(mwq/desired)
+let weigh=desired*multiple
+let diluent=weigh-desired
+result.innerHTML=`
+Step 1: Weigh ${weigh} mg drug<br>
+Step 2: Add ${diluent} mg diluent<br>
+Step 3: Mix thoroughly<br>
+Step 4: Take ${desired} mg aliquot
+`
+}
+
+if(type==="dilution"){
+let stockVol=(get("desired")*get("vol"))/get("stock")
+let diluent=get("vol")-stockVol
+result.innerHTML=`Use <b>${stockVol.toFixed(2)} mL</b> stock + <b>${diluent.toFixed(2)} mL</b> diluent`
+}
+
+if(type==="alligation"){
+let p1=Math.abs(get("s2")-get("desired"))
+let p2=Math.abs(get("s1")-get("desired"))
+let ratio=`Alternate Ratio = <b>${p1} : ${p2}</b><br><br>`
+
+let total=(get("m1")*get("a1"))+(get("m2")*get("a2"))+( (get("m3")&&get("a3"))?get("m3")*get("a3"):0 )
+let weight=get("a1")+get("a2")+(get("a3")||0)
+let medial=`Medial Final Strength = <b>${(total/weight).toFixed(3)}%</b>`
+
+result.innerHTML=ratio+medial
+}
+
+if(type==="percent"){
+let percent=(get("drug")/get("vol"))*100
+result.innerHTML=`Percentage Strength = <b>${percent.toFixed(3)} % w/v</b>`
+}
+
+if(type==="meq"){
+let meq=(get("mg")*get("valence"))/get("mw")
+result.innerHTML=`Milliequivalents = <b>${meq.toFixed(3)} mEq</b>`
+}
+
+}catch{
+result.innerHTML='<span class="error">Please enter valid numeric inputs.</span>'
+}
+
+}
+
+</script>
+
+</body>
+</html>
